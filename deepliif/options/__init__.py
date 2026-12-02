@@ -120,8 +120,9 @@ class Options:
                 self.seg_weights = [1 / self.modalities_no] * self.modalities_no
         
         # weights of the modalities used to calculate the final loss
-        self.loss_G_weights = [1 / self.modalities_no] * self.modalities_no if not hasattr(self,'loss_G_weights') else self.loss_G_weights
-        self.loss_D_weights = [1 / self.modalities_no] * self.modalities_no if not hasattr(self,'loss_D_weights') else self.loss_D_weights
+        count_seg_mod = self.modalities_no + 1 if self.model in ['DeepLIIF','DeepLIIFKD'] else self.modalities_no
+        self.loss_G_weights = [1 / count_seg_mod] * count_seg_mod if not hasattr(self,'loss_G_weights') else self.loss_G_weights
+        self.loss_D_weights = [1 / count_seg_mod] * count_seg_mod if not hasattr(self,'loss_D_weights') else self.loss_D_weights
         
         # upsample
         if not hasattr(self,'upsample'):
@@ -208,7 +209,7 @@ def format_options(opt):
     message += '----------------- End -------------------'
     return message
     
-def print_options(opt, save=False):
+def print_options(opt, save=False, dir_save=None):
     """Print (and save) options
 
     It will print both current options and default values(if different).
@@ -219,11 +220,11 @@ def print_options(opt, save=False):
     
     # save to the disk
     if save:
-        save_options(opt)
+        save_options(opt, dir_save=dir_save)
 
-def save_options(opt):
+def save_options(opt, dir_save=None):
     message = format_options(opt)
-    expr_dir = os.path.join(opt.checkpoints_dir, opt.name)
+    expr_dir = os.path.join(opt.checkpoints_dir if dir_save is None else dir_save, opt.name)
     mkdirs(expr_dir)
     file_name = os.path.join(expr_dir, '{}_opt.txt'.format(opt.phase))
     with open(file_name, 'wt') as opt_file:

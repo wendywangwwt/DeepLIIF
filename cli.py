@@ -899,7 +899,9 @@ def quantize(model_dir, output_dir, data_dir, epoch, save_fp16, save_fp32, qat, 
         for k,v in opt_args.items():
             setattr(opt,k,v)
         
-        print_options(opt, save=True)
+        # this should be saved to output dir so that we overwrite the train opt file 
+        # in the quantizatio output dir, not the original model dir
+        print_options(opt, save=True, dir_save=output_dir)
         
         # create a model given model and other options
         model = create_model(opt)
@@ -972,7 +974,10 @@ def quantize(model_dir, output_dir, data_dir, epoch, save_fp16, save_fp32, qat, 
         dataset_gpu = create_dataset(opt)
         opt.gpu_ids = []
         dataset_cpu = create_dataset(opt) # used for calibration during quantization
-        print_options(opt, save=True)
+        
+        # this should be saved to output dir so that we overwrite the train opt file 
+        # in the quantizatio output dir, not the original model dir
+        print_options(opt, save=True, dir_save=output_dir)
         
         img_path = os.path.join(dir_example,fn_example)
         img = Image.open(img_path).convert("RGB")
